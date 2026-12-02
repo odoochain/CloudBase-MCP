@@ -1,7 +1,7 @@
 ---
 name: cloudbase-mcp
 description: CloudBase MCP reference. Use when connecting local or remote MCP, calling tools from the shell with mcporter, reading tool schemas, choosing the domestic or international endpoint, setting site, region, cloud mode, or plugin flags, or contributing a fix to the open-source MCP server, skills, or CLI.
-version: 2.37.9
+version: 2.38.0
 license: MIT
 alwaysApply: false
 ---
@@ -80,9 +80,13 @@ Run this before concluding MCP is unavailable, and before reaching for any worka
 | No CloudBase MCP tool in this session's tool list | `list_installed_plugins(connectorName="cloudbase")`: `bound: true` → `reconnect_plugin(pluginName=<pluginName>)`; not listed → `search_plugins(type="connector", userIntent="cloudbase")` → `suggest_plugin_install(type="connector", pluginId1=<id>)` | a `cloudbase` tool appears in a new session |
 | Tool present, `auth(action="status")` not `READY` | follow `next_step` in that response | `auth_status: "READY"` |
 | `READY`, but `current_env_id` is not the target | `auth(action="set_env", envId=…)` | `current_env_id` matches |
+
+> `set_env` binds only the current MCP process. To keep the choice across restarts, write the full `envId` to the project's `cloudbaserc.json` after binding; the resolver reads it on the next process start. `cloudbaserc.json` is also the `tcb` CLI config for declarative deployment, so a CI pipeline can reuse the same entry. MCP only reads this file. A one-off call can pass `envId` directly instead.
 | `SIGN_PARAM_INVALID`, `INVALID_ACCESS_TOKEN`, 403, 5xx | nothing on the connector side | report the code verbatim, stop |
 
 Credentials live in `~/.config/.cloudbase/auth.json` (mode 600); `authSource` records how they were obtained, and a connector reads the same file through `login_by_api_key`. Do not write a key into `mcp.json`: that copy drifts from the CLI and the two disagree about which environment is current.
+
+When the user holds only an API Key and does not want it pasted into the conversation, use `auth(action="start_auth", authMode="web")` on the same machine: the local authorization page accepts the key directly, so it never enters the model context. Device code stays the default; remote agents keep using device flow or environment variables.
 
 Fallback is not a workaround. If MCP tools are missing, configure them for the next session and use the `tcb` CLI now (`../cloudbase-cli/SKILL.md`). Do not use an application's data-plane SDK or API key to perform a control-plane operation (create tables, deploy, bind domains) — it fails with errors that point at the wrong cause, and the detour costs more than the fallback.
 
