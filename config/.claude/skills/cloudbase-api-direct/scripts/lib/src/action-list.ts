@@ -4,7 +4,7 @@
  *
  * ⚠️ 请勿手动编辑此文件，由 scripts/generate-actionlist.ts 自动生成
  *
- * Action 数量: 130
+ * Action 数量: 132
  */
 
 const TCB_ALLOWED_ACTIONS: string[] = [
@@ -80,6 +80,7 @@ const TCB_ALLOWED_ACTIONS: string[] = [
   'DescribePlatformCreditsUsage',
   'DescribePlatformCreditsUsageDetail',
   'DescribePlatformEnvUsage',
+  'DescribePlatformHTTPServiceCachePurgeTask',
   'DescribePlatformHTTPServiceRoute',
   'DescribePlatforms',
   'DescribeQuotaData',
@@ -122,6 +123,7 @@ const TCB_ALLOWED_ACTIONS: string[] = [
   'ModifyUser',
   'PreviewPGUserMigrations',
   'PurgeHTTPServiceCache',
+  'PurgePlatformHTTPServiceCache',
   'PushPGUserMigrations',
   'ReleaseEnv',
   'RenewEnv',
