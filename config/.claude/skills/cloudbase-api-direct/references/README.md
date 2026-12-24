@@ -1,6 +1,6 @@
 # CloudBase API 文档索引
 
-爬取时间: 2026-12-23T08:42:40.002Z
+爬取时间: 2026-12-24T08:42:56.714Z
 
 ## 文档列表
 
@@ -151,6 +151,8 @@
 - [云开发 CloudBase 获取云函数详情_腾讯云](./876-137948-云开发-CloudBase-获取云函数详情_腾讯云.md)
 - [云开发 CloudBase 获取云函数地址并下载_腾讯云](./876-137949-云开发-CloudBase-获取云函数地址并下载_腾讯云.md)
 - [云开发 CloudBase 更新云函数代码_腾讯云](./876-137952-云开发-CloudBase-更新云函数代码_腾讯云.md)
+- [云开发 CloudBase 查询 Realtime 设置信息_腾](./876-142749-云开发-CloudBase-查询-Realtime-设置信息_腾.md)
+- [云开发 CloudBase 修改Realtime设置_腾讯云](./876-142748-云开发-CloudBase-修改Realtime设置_腾讯云.md)
 - [云数据库 PostgreSQL 查询实例列表_腾讯云](./409-16773-云数据库-PostgreSQL-查询实例列表_腾讯云.md)
 - [云数据库 PostgreSQL 查询实例详情_腾讯云](./409-16772-云数据库-PostgreSQL-查询实例详情_腾讯云.md)
 - [云数据库 PostgreSQL 修改实例规格_腾讯云](./409-63689-云数据库-PostgreSQL-修改实例规格_腾讯云.md)

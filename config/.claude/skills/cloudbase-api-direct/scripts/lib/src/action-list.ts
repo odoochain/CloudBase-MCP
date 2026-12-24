@@ -4,7 +4,7 @@
  *
  * ⚠️ 请勿手动编辑此文件，由 scripts/generate-actionlist.ts 自动生成
  *
- * Action 数量: 145
+ * Action 数量: 147
  */
 
 const TCB_ALLOWED_ACTIONS: string[] = [
@@ -84,6 +84,7 @@ const TCB_ALLOWED_ACTIONS: string[] = [
   'DescribeManagedAIModelList',
   'DescribeMySQLClusterDetail',
   'DescribeMySQLTaskStatus',
+  'DescribePGRealtimeSettings',
   'DescribePGUserMigration',
   'DescribePlatformAccountCircle',
   'DescribePlatformCreditsUsage',
@@ -127,6 +128,7 @@ const TCB_ALLOWED_ACTIONS: string[] = [
   'ModifyHTTPServiceRoute',
   'ModifyLoginConfig',
   'ModifyPGInstanceSpec',
+  'ModifyPGRealtimeSettings',
   'ModifyPlatformEnv',
   'ModifyPlatformHTTPServiceRoute',
   'ModifyProvider',
