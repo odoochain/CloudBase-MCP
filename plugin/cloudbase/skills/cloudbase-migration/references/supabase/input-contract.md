@@ -51,9 +51,11 @@ modules:
     enabled: true
     outDir: ./out/functions
     type: http                          # 默认 HTTP；纯 JSON 场景可显式 event
-    deploy: false                       # true 且提供 AK/SK 时自动部署云函数与 HTTP 访问路径
+    entry: http-api                     # 默认 /v1/functions/<name>；显式 gateway-route / both 才创建 HTTP 网关路由
+    opa: prompt                         # prompt（默认，生成 out/functions/opa-policy.rego）/ auto（写入 authz.user.rego）/ off
+    deploy: false                       # true 且提供 AK/SK 时自动部署云函数
     deployCommand: ""                   # 可选，自定义部署命令（优先于内置部署）
-    gatewayUrl: ""                      # 可选
+    gatewayUrl: ""                      # 可选，数据面网关基础地址；国际站填 https://<envId>.api.intl.tcloudbasegateway.com（默认国内站）
     env: {}                             # 可选，注入云函数的额外环境变量
     adapters: []                        # 全局按需适配器模块
     functionAdapters: {}                # 按函数名追加适配器
@@ -74,6 +76,12 @@ report:
 - `*Env` 字段：若同名环境变量存在则取其值；否则若字面值不是 `^[A-Z][A-Z0-9_]*$`（即不像纯大写环境变量名），按字面值使用（兼容直接填连接串/AKID）。
 - 相对路径按配置文件所在目录解析。
 - `preflight.checkSourceApi` 默认 true；环境变量 `MIGRATION_SKIP_SOURCE_API_CHECK=1` 可跳过源端 API 探测。
+- **PG SSL 校验模式（`sslmode` / `PGSSLMODE`、`sslrootcert` / `PGSSLROOTCERT`）**：
+  - 未指定 / `disable`：不启用 TLS；
+  - `prefer` / `require`：仅加密传输、**不校验证书**（libpq 语义）；
+  - `verify-ca`：严格校验 CA 证书链、跳过主机名/IP 校验；
+  - `verify-full`：严格校验 CA 证书链 + 主机名/IP 校验；
+  - 私有 CA（如 CloudBase PG，从 `DescribeDBInstanceSSLConfig.CAUrl` 下载 `ca.pem`）需通过连接串 `sslrootcert=<path>` 或 `PGSSLROOTCERT` 提供；CA 文件缺失、拼错 `sslmode` 或验签失败均直接抛错，**绝不静默降级**。
 
 ### 源端密钥形态
 
@@ -92,21 +100,11 @@ CLI 登录态这里只是检测，不会自动读取并复用 CLI 密钥；API K
 
 ## 2. 通道推导（由入参自动决定）
 
-| 模块 | 条件 | 通道 |
-|---|---|---|
-| schema | 源+目标都有 `databaseUrl` | `direct`（直连执行 DDL） |
-| schema | 有源 `databaseUrl`，无可用目标直连，认证为 AK/SK | `migration-api`（`PreviewPGUserMigrations` → `PushPGUserMigrations` → 轮询任务） |
-| schema | 仅 API Key / CLI 且无目标直连 | 不可执行并写明原因（当前 migration API 通道需 AK/SK） |
-| data | 源+目标都有 `databaseUrl` | `copy`（内置快照/COPY 回退；`dts` 为文档流程，工具跳过） |
-| data | 有源库，目标直连不可用，AK/SK | `sql-api`（`ExecutePGSQL`，小数据量兜底） |
-| auth | 源+目标都有 `databaseUrl` | `direct` |
-| auth | 目标直连不可用，AK/SK | `sql-api` |
-| realtime | 源+目标都有 `databaseUrl` | `direct` |
-| realtime | 目标直连不可用，AK/SK | `sql-api`（可调用 `enablePGRealtime`） |
-| cron | 源+目标都有 `databaseUrl` / 目标直连不可用但 AK/SK | `direct` / `sql-api` |
-| functions | 提供 `functionsDir` | `adapter`（编译改写；`deploy: true` + AK/SK 时部署） |
+操作平面、只读/写入规则与凭据矩阵以 [操作方式规范](../_shared/channels.md) 为准；本节只说明入参如何决定模块通道。
 
-目标直连在迁移时失败且认证为 AK/SK，会自动降级到云 API 通道并写 gap；`plan`/`inventory` 的输出中可看到 `preflight.capabilities` 与 `preflight.authMethod`。
+- 模块的可用性与通道由 `deriveCapabilities` 按 `source`/`target` 入参推导：目标有直连用 `target-db`；无直连且认证为 AK/SK 时 schema 走 migration API（`target-cloud-api`），其余模块走 `ExecutePGSQL` 小数据量兜底；仅 API Key / CLI 时不可执行并写明原因。
+- 源端不降级：缺少 `source.databaseUrl` 时 schema/data/auth/realtime/cron 不可执行；functions 只需 `source.functionsDir`。
+- 目标直连在迁移时失败且认证为 AK/SK 会自动降级到 `target-cloud-api` 并写 gap；`plan`/`inventory` 输出 `preflight.capabilities`、`preflight.authMethod` 与 `planes`（各模块读/写平面）。
 
 ## 3. CLI
 
